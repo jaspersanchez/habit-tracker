@@ -1,24 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function App() {
   const [habitName, setHabitName] = useState("");
-  const [habits, setHabits] = useState([
-    {
-      id: 1,
-      name: "Read",
-      isDone: false,
-    },
-    {
-      id: 2,
-      name: "Run",
-      isDone: true,
-    },
-    {
-      id: 3,
-      name: "Code",
-      isDone: false,
-    },
-  ]);
+
+  const [habits, setHabits] = useState(() => {
+    try {
+      const saved = localStorage.getItem("habitsMap");
+
+      if (!saved) return {};
+
+      return Object.values(JSON.parse(saved));
+    } catch (error) {
+      console.error("Failed to parse localStorage:", error);
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    const storedHabits = Object.fromEntries(
+      habits.map((habit) => [habit.id, habit]),
+    );
+
+    localStorage.setItem("habitsMap", JSON.stringify(storedHabits));
+  }, [habits]);
+
+  useEffect(() => {}, []);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
