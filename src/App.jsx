@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 function App() {
+  const [habit, setHabit] = useState("");
   const [habits, setHabits] = useState([
     {
       id: 1,
@@ -18,6 +19,21 @@ function App() {
       isDone: false,
     },
   ]);
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+
+    const name = habit.trim();
+
+    if (name === "") return;
+
+    setHabits((prevHabits) => [
+      ...prevHabits,
+      { id: crypto.randomUUID(), name, isDone: false },
+    ]);
+
+    setHabit("");
+  };
 
   return (
     <>
@@ -42,6 +58,15 @@ function App() {
           </li>
         ))}
       </ul>
+      <form onSubmit={handleFormSubmit} method="post">
+        <input
+          type="text"
+          name="habit"
+          value={habit}
+          onChange={(e) => setHabit(e.target.value)}
+        />
+        <button type="submit">Add</button>
+      </form>
     </>
   );
 }
