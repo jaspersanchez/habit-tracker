@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 function App() {
-  const [habit, setHabit] = useState("");
+  const [habitName, setHabitName] = useState("");
   const [habits, setHabits] = useState([
     {
       id: 1,
@@ -23,7 +23,7 @@ function App() {
   const handleFormSubmit = (e) => {
     e.preventDefault();
 
-    const name = habit.trim();
+    const name = habitName.trim();
 
     if (name === "") return;
 
@@ -32,7 +32,11 @@ function App() {
       { id: crypto.randomUUID(), name, isDone: false },
     ]);
 
-    setHabit("");
+    setHabitName("");
+  };
+
+  const handleDeleteHabit = (id) => {
+    setHabits((prevHabits) => prevHabits.filter((habit) => habit.id !== id));
   };
 
   return (
@@ -55,6 +59,7 @@ function App() {
               }
             />
             {habit.name}
+            <button onClick={() => handleDeleteHabit(habit.id)}>Delete</button>
           </li>
         ))}
       </ul>
@@ -62,8 +67,8 @@ function App() {
         <input
           type="text"
           name="habit"
-          value={habit}
-          onChange={(e) => setHabit(e.target.value)}
+          value={habitName}
+          onChange={(e) => setHabitName(e.target.value)}
         />
         <button type="submit">Add</button>
       </form>
