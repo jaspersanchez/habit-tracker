@@ -99,17 +99,24 @@ function App() {
     <>
       <h1>Habit Tracker</h1>
       <ul>
-        {habits.map((habit) => (
-          <li key={habit.id}>
-            <input
-              type="checkbox"
-              checked={habit.completedDates.includes(getToday())}
-              onChange={() => toggleToday(habit.id)}
-            />
-            {habit.name}
-            <button onClick={() => handleDeleteHabit(habit.id)}>Delete</button>
-          </li>
-        ))}
+        {habits.map((habit) => {
+          const streakCount = getStreak(habit.completedDates);
+
+          return (
+            <li key={habit.id}>
+              <input
+                type="checkbox"
+                checked={habit.completedDates.includes(getToday())}
+                onChange={() => toggleToday(habit.id)}
+              />
+              {habit.name}
+              {streakCount ? `🔥 ${streakCount}` : ""}
+              <button onClick={() => handleDeleteHabit(habit.id)}>
+                Delete
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <form onSubmit={handleFormSubmit} method="post">
         <input
