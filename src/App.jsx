@@ -52,6 +52,13 @@ function App() {
   });
 
   useEffect(() => {
+    fetch("/api/garmin/activities")
+      .then((res) => res.json())
+      .then((data) => console.log(data))
+      .catch((error) => console.error("Request failed:", error));
+  }, []);
+
+  useEffect(() => {
     const storedHabits = Object.fromEntries(
       habits.map((habit) => [habit.id, habit]),
     );
