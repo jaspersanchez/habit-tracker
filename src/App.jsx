@@ -2,6 +2,30 @@ import { useEffect, useState } from "react";
 
 const getToday = () => new Date().toLocaleDateString("en-CA");
 
+const getDateDaysAgo = (from, num) => {
+  const [year, month, day] = from.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() - num);
+  return date.toLocaleDateString("en-CA");
+};
+
+const getStreak = (completedDates = [], today = getToday()) => {
+  const doneDates = new Set(completedDates);
+  let streakCount = 0;
+  let previousDay = getDateDaysAgo(today, 1);
+
+  if (!completedDates) return 0;
+
+  while (doneDates.has(previousDay)) {
+    streakCount = streakCount + 1;
+    previousDay = getDateDaysAgo(today, streakCount + 1);
+  }
+
+  if (doneDates.has(today)) streakCount = streakCount + 1;
+
+  return streakCount;
+};
+
 function App() {
   const [habitName, setHabitName] = useState("");
   const [habits, setHabits] = useState(() => {
@@ -34,8 +58,6 @@ function App() {
 
     localStorage.setItem("habitsMap", JSON.stringify(storedHabits));
   }, [habits]);
-
-  useEffect(() => {}, []);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
