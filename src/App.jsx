@@ -1,18 +1,29 @@
 import { useEffect, useState } from "react";
 
+const getToday = () => new Date().toLocaleDateString("en-CA");
+
 function App() {
   const [habitName, setHabitName] = useState("");
-
   const [habits, setHabits] = useState(() => {
     try {
       const saved = localStorage.getItem("habitsMap");
 
-      if (!saved) return {};
+      if (!saved) return [];
 
-      return Object.values(JSON.parse(saved));
+      const habits = Object.values(JSON.parse(saved)).map((habit) => {
+        if (Object.hasOwn(habit, "completedDates")) return habit;
+        if (habit["isDone"] && habit["isDone"] === true) {
+          habit["completedDates"] = [getToday()];
+        } else {
+          habit["completedDates"] = [];
+        }
+        return habit;
+      });
+
+      return habits;
     } catch (error) {
       console.error("Failed to parse localStorage:", error);
-      return {};
+      return [];
     }
   });
 
@@ -35,7 +46,7 @@ function App() {
 
     setHabits((prevHabits) => [
       ...prevHabits,
-      { id: crypto.randomUUID(), name, isDone: false },
+      { id: crypto.randomUUID(), name, completedDates: [] },
     ]);
 
     setHabitName("");
@@ -43,6 +54,23 @@ function App() {
 
   const handleDeleteHabit = (id) => {
     setHabits((prevHabits) => prevHabits.filter((habit) => habit.id !== id));
+  };
+
+  const toggleToday = (id) => {
+    const today = getToday();
+
+    setHabits((prevHabits) =>
+      prevHabits.map((prevHabit) => {
+        if (prevHabit.id !== id) return prevHabit;
+        const isDone = prevHabit.completedDates.includes(today);
+        return {
+          ...prevHabit,
+          completedDates: isDone
+            ? prevHabit.completedDates.filter((date) => date !== today)
+            : [...prevHabit.completedDates, today],
+        };
+      }),
+    );
   };
 
   return (
@@ -53,16 +81,8 @@ function App() {
           <li key={habit.id}>
             <input
               type="checkbox"
-              checked={habit.isDone}
-              onChange={() =>
-                setHabits((prevHabits) =>
-                  prevHabits.map((prevHabit) =>
-                    prevHabit.id === habit.id
-                      ? { ...habit, isDone: !prevHabit.isDone }
-                      : prevHabit,
-                  ),
-                )
-              }
+              checked={habit.completedDates.includes(getToday())}
+              onChange={() => toggleToday(habit.id)}
             />
             {habit.name}
             <button onClick={() => handleDeleteHabit(habit.id)}>Delete</button>
