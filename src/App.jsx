@@ -26,22 +26,51 @@ const getStreak = (completedDates = [], today = getToday()) => {
   return streakCount;
 };
 
+const applyGarminCheck = (habit, ranToday, today) => {
+  if (habit.source !== "garmin-running") return habit;
+  if (!ranToday) return habit;
+  if (habit.garminCheckedDates.includes(today)) return habit;
+
+  return {
+    ...habit,
+    completedDates: habit.completedDates.includes(today)
+      ? habit.completedDates
+      : [...habit.completedDates, today],
+    garminCheckedDates: [...habit.garminCheckedDates, today],
+  };
+};
+
 function App() {
   const [habitName, setHabitName] = useState("");
+
+  const [ranToday, setRanToday] = useState(false);
+
   const [habits, setHabits] = useState(() => {
     try {
       const saved = localStorage.getItem("habitsMap");
 
       if (!saved) return [];
 
+      // TODO: Rework this migration part and then work on the garmin auto run checking next
+
       const habits = Object.values(JSON.parse(saved)).map((habit) => {
-        if (Object.hasOwn(habit, "completedDates")) return habit;
-        if (habit["isDone"] && habit["isDone"] === true) {
-          habit["completedDates"] = [getToday()];
-        } else {
-          habit["completedDates"] = [];
+        const migrated = { ...habit };
+
+        if (!Object.hasOwn(migrated, "completedDates")) {
+          migrated.completedDates =
+            migrated.isDone === true ? [getToday()] : [];
         }
-        return habit;
+
+        if (!Object.hasOwn(migrated, "source")) {
+          migrated.source =
+            migrated.name.toLowerCase() === "run" ? "garmin-running" : null;
+        }
+
+        if (!Object.hasOwn(migrated, "garminCheckedDates")) {
+          migrated.garminCheckedDates = [];
+        }
+
+        return migrated;
       });
 
       return habits;
@@ -54,7 +83,16 @@ function App() {
   useEffect(() => {
     fetch("/api/garmin/activities")
       .then((res) => res.json())
-      .then((data) => console.log(data))
+      .then((data) => {
+        const today = getToday();
+
+        setRanToday(data.ranToday);
+        setHabits((prevHabits) =>
+          prevHabits.map((prevHabit) =>
+            applyGarminCheck(prevHabit, data.ranToday, today),
+          ),
+        );
+      })
       .catch((error) => console.error("Request failed:", error));
   }, []);
 
@@ -118,6 +156,9 @@ function App() {
               />
               {habit.name}
               {streakCount ? `🔥 ${streakCount}` : ""}
+              {habit.source === "garmin-running" &&
+                ranToday &&
+                "🏃 Garmin saw a run"}
               <button onClick={() => handleDeleteHabit(habit.id)}>
                 Delete
               </button>
