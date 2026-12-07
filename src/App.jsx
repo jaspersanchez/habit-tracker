@@ -106,6 +106,23 @@ function App() {
     );
   };
 
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(habits, null, 2)], {
+      type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `habits-${getToday()}.json`;
+
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  };
+
   return (
     <>
       <h1>Habit Tracker</h1>
@@ -141,6 +158,9 @@ function App() {
         />
         <button type="submit">Add</button>
       </form>
+      <button type="button" onClick={handleExport}>
+        Export
+      </button>
     </>
   );
 }
