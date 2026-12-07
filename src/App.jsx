@@ -48,7 +48,10 @@ function App() {
 
   useEffect(() => {
     fetch("/api/garmin/activities")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         const today = getToday();
 
