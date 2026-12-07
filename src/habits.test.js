@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getStreak, applyGarminCheck } from "./habits";
+import { getStreak, applyGarminCheck, createHabit } from "./habits";
 
 const today = "2026-12-04";
 
@@ -61,4 +61,23 @@ test("nothing should change when ranToday is false", () => {
   const result = applyGarminCheck(garminHabit, false, today);
 
   expect(result).toBe(garminHabit);
+});
+
+test("creates a habit with empty date lists", () => {
+  const habit = createHabit("Read");
+
+  expect(habit).toEqual({
+    id: expect.any(String),
+    name: "Read",
+    source: null,
+    completedDates: [],
+    garminCheckedDates: [],
+  });
+});
+
+test("two habits must not share an id", () => {
+  const habit1 = createHabit("Code");
+  const habit2 = createHabit("Code");
+
+  expect(habit1.id).not.toBe(habit2.id);
 });

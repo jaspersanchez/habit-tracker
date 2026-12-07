@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getToday, getStreak, applyGarminCheck } from "./habits";
+import { getToday, getStreak, applyGarminCheck, createHabit } from "./habits";
 
 function App() {
   const [habitName, setHabitName] = useState("");
@@ -10,7 +10,12 @@ function App() {
     try {
       const saved = localStorage.getItem("habitsMap");
 
-      if (!saved) return [];
+      if (!saved)
+        return [
+          createHabit("Read"),
+          createHabit("Run", "garmin-running"),
+          createHabit("Code"),
+        ];
 
       // TODO: Rework this migration part and then work on the garmin auto run checking next
 
@@ -72,10 +77,7 @@ function App() {
 
     if (name === "") return;
 
-    setHabits((prevHabits) => [
-      ...prevHabits,
-      { id: crypto.randomUUID(), name, completedDates: [] },
-    ]);
+    setHabits((prevHabits) => [...prevHabits, createHabit(name)]);
 
     setHabitName("");
   };

@@ -37,3 +37,13 @@ export const applyGarminCheck = (habit, ranToday, today) => {
     garminCheckedDates: [...habit.garminCheckedDates, today],
   };
 };
+
+export const createHabit = (name, source = null) => {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    source,
+    completedDates: [],
+    garminCheckedDates: [],
+  };
+};
