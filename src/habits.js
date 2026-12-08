@@ -47,3 +47,24 @@ export const createHabit = (name, source = null) => {
     garminCheckedDates: [],
   };
 };
+
+export const migrateHabit = (habit, today = getToday()) => {
+  const migrated = { ...habit };
+
+  if (!Object.hasOwn(migrated, "completedDates")) {
+    migrated.completedDates = migrated.isDone === true ? [today] : [];
+  }
+
+  if (!Object.hasOwn(migrated, "source")) {
+    migrated.source =
+      migrated.name.toLowerCase() === "run" ? "garmin-running" : null;
+  }
+
+  if (!Object.hasOwn(migrated, "garminCheckedDates")) {
+    migrated.garminCheckedDates = [];
+  }
+
+  return migrated;
+};
+
+export const mergeHabits = (existingHabits, importedHabits) => {};

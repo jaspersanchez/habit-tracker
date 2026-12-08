@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { getToday, getStreak, applyGarminCheck, createHabit } from "./habits";
+import {
+  getToday,
+  getStreak,
+  applyGarminCheck,
+  createHabit,
+  migrateHabit,
+} from "./habits";
 
 function App() {
   const [habitName, setHabitName] = useState("");
@@ -17,27 +23,9 @@ function App() {
           createHabit("Code"),
         ];
 
-      // TODO: Rework this migration part and then work on the garmin auto run checking next
-
-      const habits = Object.values(JSON.parse(saved)).map((habit) => {
-        const migrated = { ...habit };
-
-        if (!Object.hasOwn(migrated, "completedDates")) {
-          migrated.completedDates =
-            migrated.isDone === true ? [getToday()] : [];
-        }
-
-        if (!Object.hasOwn(migrated, "source")) {
-          migrated.source =
-            migrated.name.toLowerCase() === "run" ? "garmin-running" : null;
-        }
-
-        if (!Object.hasOwn(migrated, "garminCheckedDates")) {
-          migrated.garminCheckedDates = [];
-        }
-
-        return migrated;
-      });
+      const habits = Object.values(JSON.parse(saved)).map((habit) =>
+        migrateHabit(habit),
+      );
 
       return habits;
     } catch (error) {
@@ -65,10 +53,16 @@ function App() {
       .catch((error) => console.error("Request failed:", error));
   }, []);
 
+  // Save habits to localStorage
   useEffect(() => {
     const storedHabits = Object.fromEntries(
       habits.map((habit) => [habit.id, habit]),
     );
+
+    const previous = localStorage.getItem("habitsMap");
+
+    if (previous && previous !== "{}")
+      localStorage.setItem("habitsMap.backup", previous);
 
     localStorage.setItem("habitsMap", JSON.stringify(storedHabits));
   }, [habits]);

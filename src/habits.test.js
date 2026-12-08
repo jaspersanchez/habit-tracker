@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { getStreak, applyGarminCheck, createHabit } from "./habits";
+import {
+  getStreak,
+  applyGarminCheck,
+  createHabit,
+  migrateHabit,
+} from "./habits";
 
 const today = "2026-12-04";
 
@@ -80,4 +85,12 @@ test("two habits must not share an id", () => {
   const habit2 = createHabit("Code");
 
   expect(habit1.id).not.toBe(habit2.id);
+});
+
+test("habit gets [today] when old habit isDone is true", () => {
+  const oldHabit = { id: "1", name: "Read", isDone: true };
+
+  const migratedHabit = migrateHabit(oldHabit, today);
+
+  expect(migratedHabit.completedDates).toEqual([today]);
 });
