@@ -94,3 +94,32 @@ test("habit gets [today] when old habit isDone is true", () => {
 
   expect(migratedHabit.completedDates).toEqual([today]);
 });
+
+test("a habit that is already new keeps its dates", () => {
+  const habit = {
+    id: "1",
+    name: "Read",
+    source: null,
+    completedDates: ["2026-12-03"],
+    garminCheckedDates: ["2026-12-03"],
+  };
+
+  expect(migrateHabit(habit, today)).toEqual(habit);
+});
+
+test("does not change the habit it receives", () => {
+  const oldHabit = { id: "1", name: "Read", isDone: true };
+  const copy = structuredClone(oldHabit);
+
+  migrateHabit(oldHabit, today);
+
+  expect(oldHabit).toEqual(copy);
+});
+
+test("gives an empty list when old habit isDone is false", () => {
+  const oldHabit = { id: "1", name: "Read", isDone: false };
+
+  const migrated = migrateHabit(oldHabit, today);
+
+  expect(migrated.completedDates).toEqual([]);
+});
