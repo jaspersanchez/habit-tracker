@@ -67,4 +67,30 @@ export const migrateHabit = (habit, today = getToday()) => {
   return migrated;
 };
 
-export const mergeHabits = (existingHabits, importedHabits) => {};
+const union = (a, b) => Array.from(new Set([...a, ...b]));
+
+export const mergeHabits = (existingHabits, importedHabits) => {
+  const mergedById = new Map(
+    existingHabits.map((existingHabit) => [existingHabit.id, existingHabit]),
+  );
+
+  for (const imported of importedHabits) {
+    const habit = migrateHabit(imported);
+    const existing = mergedById.get(habit.id);
+
+    if (existing) {
+      mergedById.set(habit.id, {
+        ...existing,
+        completedDates: union(existing.completedDates, habit.completedDates),
+        garminCheckedDates: union(
+          existing.garminCheckedDates,
+          habit.garminCheckedDates,
+        ),
+      });
+    } else {
+      mergedById.set(habit.id, habit);
+    }
+  }
+
+  return Array.from(mergedById.values());
+};

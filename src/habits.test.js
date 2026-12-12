@@ -4,6 +4,7 @@ import {
   applyGarminCheck,
   createHabit,
   migrateHabit,
+  mergeHabits,
 } from "./habits";
 
 const today = "2026-12-04";
@@ -13,6 +14,49 @@ const garminHabit = {
   name: "Run",
   source: "garmin-running",
   completedDates: [],
+  garminCheckedDates: [],
+};
+
+const existingRead = {
+  id: "read-1",
+  name: "Read",
+  source: null,
+  completedDates: ["2026-12-01", "2026-12-02"],
+  garminCheckedDates: [],
+};
+
+const existingRun = {
+  id: "run-1",
+  name: "Run",
+  source: "garmin-running",
+  completedDates: ["2026-12-03"],
+  garminCheckedDates: ["2026-12-03"],
+};
+
+// Same id as existingRead: one overlapping date, one new date, a different name
+const importedRead = {
+  id: "read-1",
+  name: "Reading",
+  source: null,
+  completedDates: ["2026-12-02", "2026-12-04"],
+  garminCheckedDates: [],
+};
+
+// Same id as existingRun: the stamp and tick lists differ
+const importedRun = {
+  id: "run-1",
+  name: "Run",
+  source: "garmin-running",
+  completedDates: [],
+  garminCheckedDates: ["2026-12-03", "2026-12-04"],
+};
+
+// An id that does not exist yet
+const importedCode = {
+  id: "code-1",
+  name: "Code",
+  source: null,
+  completedDates: ["2026-12-04"],
   garminCheckedDates: [],
 };
 
@@ -122,4 +166,57 @@ test("gives an empty list when old habit isDone is false", () => {
   const migrated = migrateHabit(oldHabit, today);
 
   expect(migrated.completedDates).toEqual([]);
+});
+
+test("combines dates once for the same habit", () => {
+  const result = mergeHabits([existingRead], [importedRead]);
+
+  expect(result[0].completedDates).toEqual([
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-04",
+  ]);
+});
+
+test("adds a habit that is only in the file", () => {
+  const result = mergeHabits([existingRead], [importedCode]);
+
+  expect(result).toHaveLength(2);
+  expect(result[1].id).toBe("code-1");
+});
+
+test("combines garminCheckedDates for the same habit", () => {
+  const result = mergeHabits([existingRun], [importedRun]);
+
+  expect(result[0].garminCheckedDates).toEqual(["2026-12-03", "2026-12-04"]);
+});
+
+test("keeps the existing name when the file has a different one", () => {
+  const result = mergeHabits([existingRead], [importedRead]);
+
+  expect(result[0].name).toBe("Read");
+});
+
+test("merging the same file twice gives the same result as once", () => {
+  const existing = [existingRead, existingRun];
+  const imported = [importedRead, importedRun, importedCode];
+
+  const once = mergeHabits(existing, imported);
+
+  const twice = mergeHabits(once, imported);
+
+  expect(twice).toEqual(once);
+});
+
+test("does not change the lists it receives", () => {
+  const existing = [existingRead, existingRun];
+  const imported = [importedRead, importedRun, importedCode];
+
+  const existingCopy = structuredClone(existing);
+  const importedCopy = structuredClone(imported);
+
+  mergeHabits(existing, imported);
+
+  expect(existing).toEqual(existingCopy);
+  expect(imported).toEqual(importedCopy);
 });
