@@ -5,6 +5,8 @@ import {
   applyGarminCheck,
   createHabit,
   migrateHabit,
+  isValidImport,
+  mergeHabits,
 } from "./habits";
 
 function App() {
@@ -132,6 +134,14 @@ function App() {
       setImportMessage("This is not a valid JSON file");
       return;
     }
+
+    if (!isValidImport(data)) {
+      setImportMessage("This file is not a habits backup");
+      return;
+    }
+
+    setHabits((prevHabits) => mergeHabits(prevHabits, data));
+    e.target.value = "";
   };
 
   return (
@@ -140,7 +150,6 @@ function App() {
       <ul>
         {habits.map((habit) => {
           const streakCount = getStreak(habit.completedDates);
-
           return (
             <li key={habit.id}>
               <input
