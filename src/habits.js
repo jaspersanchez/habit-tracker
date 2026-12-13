@@ -94,3 +94,16 @@ export const mergeHabits = (existingHabits, importedHabits) => {
 
   return Array.from(mergedById.values());
 };
+
+export const isValidImport = (data) => {
+  if (!Array.isArray(data)) return false;
+
+  return data.every((item) => {
+    return (
+      item !== null &&
+      typeof item === "object" &&
+      typeof item.id === "string" &&
+      typeof item.name === "string"
+    );
+  });
+};

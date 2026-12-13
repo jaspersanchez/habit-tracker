@@ -12,6 +12,8 @@ function App() {
 
   const [ranToday, setRanToday] = useState(false);
 
+  const [importMessage, setImportMessage] = useState("");
+
   const [habits, setHabits] = useState(() => {
     try {
       const saved = localStorage.getItem("habitsMap");
@@ -117,6 +119,21 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(url), 100);
   };
 
+  const handleImport = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const text = await file.text();
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      setImportMessage("This is not a valid JSON file");
+      return;
+    }
+  };
+
   return (
     <>
       <h1>Habit Tracker</h1>
@@ -155,6 +172,9 @@ function App() {
       <button type="button" onClick={handleExport}>
         Export
       </button>
+      <p>Import Habits:</p>
+      <input type="file" accept=".json" onChange={handleImport} />
+      {importMessage && <p>{importMessage}</p>}
     </>
   );
 }

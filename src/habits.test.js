@@ -5,6 +5,7 @@ import {
   createHabit,
   migrateHabit,
   mergeHabits,
+  isValidImport,
 } from "./habits";
 
 const today = "2026-12-04";
@@ -219,4 +220,24 @@ test("does not change the lists it receives", () => {
 
   expect(existing).toEqual(existingCopy);
   expect(imported).toEqual(importedCopy);
+});
+
+test("accepts a list of habits with string id and name", () => {
+  expect(isValidImport([{ id: "1", name: "Read" }])).toBe(true);
+});
+
+test("does accept empty array", () => {
+  expect(isValidImport([])).toBe(true);
+});
+
+test("rejects a list that has null in it", () => {
+  expect(isValidImport([null])).toBe(false);
+});
+
+test("accepts string values of id and name", () => {
+  expect(isValidImport([{ id: "1", name: "Read" }])).toBe(true);
+});
+
+test("rejects a habit with incorrect data type", () => {
+  expect(isValidImport([{ id: 1, name: "Read" }])).toBe(false);
 });
