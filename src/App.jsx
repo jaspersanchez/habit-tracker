@@ -7,7 +7,7 @@ import {
   migrateHabit,
   isValidImport,
   mergeHabits,
-  toggleToday,
+  toggleDate,
 } from "./habits";
 
 function App() {
@@ -139,7 +139,11 @@ function App() {
               <input
                 type="checkbox"
                 checked={habit.completedDates.includes(getToday())}
-                onChange={() => toggleToday(habit.id, getToday(), setHabits)}
+                onChange={() =>
+                  setHabits((prevHabits) =>
+                    toggleDate(prevHabits, habit.id, getToday()),
+                  )
+                }
               />
               {habit.name}
               {streakCount ? `🔥 ${streakCount}` : ""}
