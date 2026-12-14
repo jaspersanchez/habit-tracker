@@ -8,6 +8,7 @@ import {
   isValidImport,
   mergeHabits,
   toggleDate,
+  getLastDays,
 } from "./habits";
 
 function App() {
@@ -146,6 +147,21 @@ function App() {
                 }
               />
               {habit.name}
+              <div>
+                {getLastDays(getToday(), 7).map((date) => (
+                  <input
+                    key={date}
+                    type="checkbox"
+                    title={date}
+                    checked={habit.completedDates.includes(date)}
+                    onChange={() =>
+                      setHabits((prevHabits) =>
+                        toggleDate(prevHabits, habit.id, date),
+                      )
+                    }
+                  />
+                ))}
+              </div>
               {streakCount ? `🔥 ${streakCount}` : ""}
               {habit.source === "garmin-running" &&
                 ranToday &&

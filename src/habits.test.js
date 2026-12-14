@@ -7,6 +7,7 @@ import {
   mergeHabits,
   isValidImport,
   toggleDate,
+  getLastDays,
 } from "./habits";
 
 const today = "2026-12-04";
@@ -268,4 +269,20 @@ test("leaves other habits untouched", () => {
 
   // result[1] should be the same object as existingRun
   expect(result[1]).toBe(existingRun);
+});
+
+test("lists the last days, newest first", () => {
+  expect(getLastDays("2026-12-14", 3)).toEqual([
+    "2026-12-14",
+    "2026-12-13",
+    "2026-12-12",
+  ]);
+});
+
+test("goes back across a month change", () => {
+  expect(getLastDays("2026-12-01", 3)).toEqual([
+    "2026-12-01",
+    "2026-11-30",
+    "2026-11-29",
+  ]);
 });

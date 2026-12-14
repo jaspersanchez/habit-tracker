@@ -119,3 +119,6 @@ export const toggleDate = (habits, id, date) =>
         : [...habit.completedDates, date],
     };
   });
+
+export const getLastDays = (today, count) =>
+  Array.from({ length: count }, (_, i) => getDateDaysAgo(today, i));
