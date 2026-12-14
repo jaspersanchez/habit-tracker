@@ -107,3 +107,15 @@ export const isValidImport = (data) => {
     );
   });
 };
+
+export const toggleDate = (habits, id, date) =>
+  habits.map((habit) => {
+    if (habit.id !== id) return habit;
+    const isDone = habit.completedDates.includes(date);
+    return {
+      ...habit,
+      completedDates: isDone
+        ? habit.completedDates.filter((completedDate) => completedDate !== date)
+        : [...habit.completedDates, date],
+    };
+  });

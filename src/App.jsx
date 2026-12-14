@@ -7,6 +7,7 @@ import {
   migrateHabit,
   isValidImport,
   mergeHabits,
+  toggleToday,
 } from "./habits";
 
 function App() {
@@ -87,23 +88,6 @@ function App() {
     setHabits((prevHabits) => prevHabits.filter((habit) => habit.id !== id));
   };
 
-  const toggleToday = (id) => {
-    const today = getToday();
-
-    setHabits((prevHabits) =>
-      prevHabits.map((prevHabit) => {
-        if (prevHabit.id !== id) return prevHabit;
-        const isDone = prevHabit.completedDates.includes(today);
-        return {
-          ...prevHabit,
-          completedDates: isDone
-            ? prevHabit.completedDates.filter((date) => date !== today)
-            : [...prevHabit.completedDates, today],
-        };
-      }),
-    );
-  };
-
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(habits, null, 2)], {
       type: "application/json",
@@ -155,7 +139,7 @@ function App() {
               <input
                 type="checkbox"
                 checked={habit.completedDates.includes(getToday())}
-                onChange={() => toggleToday(habit.id)}
+                onChange={() => toggleToday(habit.id, getToday(), setHabits)}
               />
               {habit.name}
               {streakCount ? `🔥 ${streakCount}` : ""}

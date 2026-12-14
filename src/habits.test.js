@@ -6,6 +6,7 @@ import {
   migrateHabit,
   mergeHabits,
   isValidImport,
+  toggleDate,
 } from "./habits";
 
 const today = "2026-12-04";
@@ -240,4 +241,31 @@ test("accepts string values of id and name", () => {
 
 test("rejects a habit with incorrect data type", () => {
   expect(isValidImport([{ id: 1, name: "Read" }])).toBe(false);
+});
+
+test("adds a date that is not in the list", () => {
+  const result = toggleDate([existingRead], "read-1", "2026-12-05");
+
+  expect(result[0].completedDates).toEqual([
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-05",
+  ]);
+});
+
+test("removes a date that is already exist in the list", () => {
+  const result = toggleDate([existingRead], "read-1", "2026-12-02");
+
+  expect(result[0].completedDates).toEqual(["2026-12-01"]);
+});
+
+test("leaves other habits untouched", () => {
+  const result = toggleDate(
+    [existingRead, existingRun],
+    "read-1",
+    "2026-12-05",
+  );
+
+  // result[1] should be the same object as existingRun
+  expect(result[1]).toBe(existingRun);
 });
