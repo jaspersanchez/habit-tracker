@@ -8,6 +8,7 @@ import {
   isValidImport,
   toggleDate,
   getLastDays,
+  getWeekdayLabel,
 } from "./habits";
 
 const today = "2026-12-04";
@@ -285,4 +286,14 @@ test("goes back across a month change", () => {
     "2026-11-30",
     "2026-11-29",
   ]);
+});
+
+test("gives the short weekday name for a date", () => {
+  expect(getWeekdayLabel("2026-12-14")).toBe("Mon");
+  expect(getWeekdayLabel("2026-12-15")).toBe("Tue");
+});
+
+test("gives the right weekday at a month change", () => {
+  expect(getWeekdayLabel("2026-11-30")).toBe("Mon");
+  expect(getWeekdayLabel("2026-12-01")).toBe("Tue");
 });

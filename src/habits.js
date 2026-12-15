@@ -122,3 +122,10 @@ export const toggleDate = (habits, id, date) =>
 
 export const getLastDays = (today, count) =>
   Array.from({ length: count }, (_, i) => getDateDaysAgo(today, i));
+
+export const getWeekdayLabel = (date) => {
+  const [year, month, day] = date.split("-").map(Number);
+  const d = new Date(year, month - 1, day);
+
+  return d.toLocaleDateString("en-US", { weekday: "short" });
+};
