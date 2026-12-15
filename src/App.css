@@ -1,0 +1,10 @@
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.week {
+  display: flex;
+  gap: 0.5rem;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./App.css";
 import {
   getToday,
   getStreak,
@@ -9,6 +10,7 @@ import {
   mergeHabits,
   toggleDate,
   getLastDays,
+  getWeekdayLabel,
 } from "./habits";
 
 function App() {
@@ -147,22 +149,25 @@ function App() {
                 }
               />
               {habit.name}
-              <div>
+              <div className="week">
                 {[
                   ...getLastDays(getToday(), 7)
                     .reverse()
                     .map((date) => (
-                      <input
-                        key={date}
-                        type="checkbox"
-                        title={date}
-                        checked={habit.completedDates.includes(date)}
-                        onChange={() =>
-                          setHabits((prevHabits) =>
-                            toggleDate(prevHabits, habit.id, date),
-                          )
-                        }
-                      />
+                      <label key={date} className="day">
+                        <span>{getWeekdayLabel(date)}</span>
+                        <input
+                          key={date}
+                          type="checkbox"
+                          title={date}
+                          checked={habit.completedDates.includes(date)}
+                          onChange={() =>
+                            setHabits((prevHabits) =>
+                              toggleDate(prevHabits, habit.id, date),
+                            )
+                          }
+                        />
+                      </label>
                     )),
                 ]}
               </div>
